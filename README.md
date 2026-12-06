@@ -7,8 +7,6 @@
 
 **Vídeo de apresentação:** [youtu.be/ID_DO_VIDEO](https://www.youtube.com/watch?v=ID_DO_VIDEO)
 
-[![Assistir à apresentação](https://img.youtube.com/vi/ID_DO_VIDEO/hqdefault.jpg)](https://www.youtube.com/watch?v=ID_DO_VIDEO)
-
 ---
 
 ## 1. Problema
