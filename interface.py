@@ -11,7 +11,9 @@ pintam o resultado no próprio mapa:
   grossas = árvore BFS.
 * Rota: o caminho com menos paradas da origem ao destino.
 * Recall: a devolução da origem ao CD mais próximo.
-* Diagnóstico: cada componente fortemente conexa com uma cor; as rotas
+* DFS: a árvore da DFS(G) com laço externo, com pre/post em cada local.
+* Diagnóstico: DFS em G e em Gᴿ a partir do CD SIA; azul = vai e volta,
+  laranja = recebe mas não volta, vermelho = não é alcançado; as rotas
   sugeridas aparecem tracejadas.
 """
 
@@ -28,7 +30,6 @@ except ImportError:          # parte do João ainda não está no repositório
 
 L, A = 760, 640              # tamanho do mapa
 MARGEM = 40
-COR_COMP = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#8a8984"]
 CAMADAS = ["#0b3d91", "#1f5fbf", "#3f80dd", "#6ea2ea", "#9cc3f2", "#c5dcf8", "#e1edfb", "#f1f6fd"]
 TINTA, TINTA2, FUNDO = "#1f1f1d", "#6b6a65", "#fbfbf9"
 
@@ -66,6 +67,7 @@ class App:
             ("Rota com menos paradas", self.rota),
             ("Recall: devolver ao CD", self.recall),
             ("Lojas sem devolução (BFS em Gᴿ)", self.sem_devolucao),
+            ("DFS(G) com pre/post", self.dfs),
             ("Diagnóstico: fortemente conexa?", self.diagnostico),
             ("Aplicar rotas sugeridas", self.aplicar),
             ("Adicionar / remover rota origem → destino", self.alternar_rota),
@@ -224,10 +226,30 @@ class App:
         self.desenhar()
 
     def _escolher(self):
-        def escolher(cu, cv):
-            return min(((u, v) for u in cu for v in cv),
+        def escolher(origens, destinos):
+            return min(((u, v) for u in origens for v in destinos if u != v),
                        key=lambda p: (self.rede.distancia_geo(*p), p))
         return escolher
+
+    def dfs(self):
+        if conectividade is None:
+            self.escrever("O módulo src/conectividade.py ainda não está no repositório.")
+            return
+        self.limpar(False)
+        o = self._id(self.origem)
+        r = conectividade.dfs(self.rede.grafo, o, completa=True)
+        for v in r.pre:
+            self.rotulo[v] = f"{r.pre[v]}/{r.post[v]}"
+            self.destaque[v] = "#c5dcf8"
+        for raiz in r.raizes:
+            self.destaque[raiz] = "#ffd84d"
+        self.arestas_fortes = set(r.arestas_arvore())
+        self.cor_aresta = "#1f5fbf"
+        linhas = [f"DFS(G) a partir de {self.rede.nome_de(o)} (pre/post em cima de cada local).",
+                  "Raízes (amarelo; a partir da 2ª, vieram do laço externo): " + ", ".join(r.raizes),
+                  "Ordem de visita: " + ", ".join(sorted(r.pre, key=r.pre.get))]
+        self.escrever("\n".join(linhas))
+        self.desenhar()
 
     def diagnostico(self):
         if conectividade is None:
@@ -237,26 +259,22 @@ class App:
         g = self.rede.grafo
         s = "CDS" if "CDS" in self.rede.locais else None
         res = conectividade.fortemente_conexo(g, s)
+        for v in self.rede.locais:
+            self.destaque[v] = ("#f4b4b4" if v in res.fora_ida else
+                                "#eb6834" if v in res.fora_volta else "#2a78d6")
         linhas = [f"Teste com s = {res.s}:",
-                  "  Fase 1, BFS em G: " + (f"não alcança {', '.join(res.fora_ida)}"
+                  "  Fase 1, DFS em G: " + (f"não alcança {', '.join(res.fora_ida)}"
                                             if res.fora_ida else "alcança todos"),
-                  "  Fase 2, BFS em Gᴿ: " + (f"{', '.join(res.fora_volta)} não chegam em {res.s}"
+                  "  Fase 2, DFS em Gᴿ: " + (f"{', '.join(res.fora_volta)} não chegam em {res.s}"
                                              if res.fora_volta else f"todos chegam em {res.s}"),
                   "  Fortemente conexa? " + ("SIM" if res.conexo else "NÃO")]
-        d = conectividade.diagnostico(g, self._escolher())
-        for k, comp in enumerate(d.componentes):
-            for v in comp:
-                self.destaque[v] = COR_COMP[k % len(COR_COMP)]
-        if not d.conexo:
-            linhas.append(f"\n{len(d.componentes)} componentes (Kosaraju):")
-            for k, comp in enumerate(d.componentes):
-                marca = (" — sem entrada" if k in d.fontes else "") + \
-                        (" — sem saída" if k in d.sumidouros else "")
-                linhas.append(f"  [{k}] {', '.join(comp)}{marca}")
-            linhas.append(f"\nMínimo de rotas novas: {d.minimo_rotas}. Sugestão (tracejado):")
-            for u, v in d.sugestoes:
+        if not res.conexo:
+            self.sugeridas = conectividade.sugerir_rotas(g, res.s, self._escolher())
+            linhas.append("\nAzul: vai e volta. Laranja: recebe, mas não volta ao "
+                          f"{res.s}. Vermelho: o {res.s} não alcança.")
+            linhas.append("\nRotas novas sugeridas (tracejadas):")
+            for u, v in self.sugeridas:
                 linhas.append(f"  + {self.rede.nome_de(u)} → {self.rede.nome_de(v)}")
-            self.sugeridas = d.sugestoes
         self.escrever("\n".join(linhas))
         self.desenhar()
 

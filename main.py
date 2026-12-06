@@ -21,9 +21,9 @@ def _conectividade():
 
 
 def escolher_mais_perto(rede):
-    """Para o diagnóstico: liga as componentes pelos dois locais mais próximos no mapa."""
-    def escolher(comp_origem, comp_destino):
-        return min(((u, v) for u in comp_origem for v in comp_destino),
+    """Para as sugestões: a rota nova liga os dois locais mais próximos no mapa."""
+    def escolher(origens, destinos):
+        return min(((u, v) for u in origens for v in destinos if u != v),
                    key=lambda p: (rede.distancia_geo(*p), p))
     return escolher
 
@@ -84,34 +84,40 @@ def mostrar_diagnostico(rede, aplicar=False):
     con = _conectividade()
     if con is None:
         return
-    titulo("Diagnóstico: a rede é fortemente conexa?")
-    res = con.fortemente_conexo(rede.grafo, rede.cds()[0] if rede.cds() else None)
-    print(f"  Fase 1 (BFS em G a partir de {res.s}): "
+    titulo("Diagnóstico: a rede é fortemente conexa? (DFS em G e em Gᴿ)")
+    s = "CDS" if "CDS" in rede.locais else None
+    res = con.fortemente_conexo(rede.grafo, s)
+    print(f"  Fase 1 (DFS em G a partir de {res.s}): "
           + (f"não alcança {', '.join(res.fora_ida)}" if res.fora_ida else "alcança todos"))
-    print(f"  Fase 2 (BFS em Gᴿ a partir de {res.s}): "
+    print(f"  Fase 2 (DFS em Gᴿ a partir de {res.s}): "
           + (f"{', '.join(res.fora_volta)} não chega(m) em {res.s}" if res.fora_volta
              else f"todos chegam em {res.s}"))
     print("  Resposta: " + ("SIM" if res.conexo else "NÃO"))
     if res.conexo:
         return
-    d = con.diagnostico(rede.grafo, escolher_mais_perto(rede))
-    print(f"\n  {len(d.componentes)} componentes fortemente conexas:")
-    for i, c in enumerate(d.componentes):
-        marca = []
-        if i in d.fontes:
-            marca.append("sem entrada")
-        if i in d.sumidouros:
-            marca.append("sem saída")
-        nomes = ", ".join(rede.nome_de(v) for v in c)
-        print(f"   [{i}] {nomes}" + (f"  ({'; '.join(marca)})" if marca else ""))
-    print(f"\n  Mínimo de rotas novas: {d.minimo_rotas}. Sugestão (locais mais próximos no mapa):")
-    for u, v in d.sugestoes:
-        print(f"   + {rede.nome_de(u)} → {rede.nome_de(v)}  ({rede.distancia_geo(u, v):.0f} km no mapa)")
+    u, v = res.par_testemunha()
+    print(f"  Exemplo: {rede.nome_de(u)} não consegue mandar nada para {rede.nome_de(v)}.")
+    novas = con.sugerir_rotas(rede.grafo, res.s, escolher_mais_perto(rede))
+    print("\n  Rotas novas sugeridas (locais mais próximos no mapa):")
+    for a, b in novas:
+        print(f"   + {rede.nome_de(a)} → {rede.nome_de(b)}  ({rede.distancia_geo(a, b):.0f} km no mapa)")
     if aplicar:
-        for u, v in d.sugestoes:
-            rede.adicionar_rota(u, v)
+        for a, b in novas:
+            rede.adicionar_rota(a, b)
         print("  Rotas adicionadas. Novo teste: "
-              + ("SIM" if con.fortemente_conexo(rede.grafo).conexo else "NÃO"))
+              + ("SIM" if con.fortemente_conexo(rede.grafo, res.s).conexo else "NÃO"))
+
+
+def mostrar_dfs(rede, origem):
+    con = _conectividade()
+    if con is None:
+        return
+    titulo(f"DFS(G) a partir de {rede.nome_de(origem)}, com laço externo (pre/post)")
+    r = con.dfs(rede.grafo, origem, completa=True)
+    for v in sorted(r.pre, key=r.pre.get):
+        pai = r.pai[v]
+        de = f"desceu de {pai}" if pai else "raiz (laço externo)"
+        print(f"  {v}  pre {r.pre[v]:>2}  post {r.post[v]:>2}   {de}")
 
 
 # ------------------------------------------------------------------ demo
@@ -134,6 +140,7 @@ def demo():
     print("  Lojas sem nenhuma devolução possível (BFS em Gᴿ a partir dos CDs): "
           + ", ".join(rede.nome_de(l) for l in rede.lojas_sem_devolucao()))
 
+    mostrar_dfs(rede, "CDS")
     mostrar_diagnostico(rede, aplicar=True)
 
     titulo("Depois das rotas novas")
@@ -147,7 +154,8 @@ MENU = """
 [2] Cobertura de um CD            [7] Lojas sem devolução
 [3] Rota com menos paradas        [8] Diagnóstico de conectividade forte
 [4] Transferir lote que vence     [9] Diagnóstico e aplicar sugestões
-[5] Adicionar / remover rota      [S] Salvar   [C] Carregar   [0] Sair
+[5] Adicionar / remover rota      [D] DFS(G) com pre/post
+[S] Salvar   [C] Carregar   [0] Sair
 """
 
 
@@ -187,6 +195,8 @@ def menu():
                 mostrar_recall(rede, ler_id(rede, "Loja: "))
             elif op == "7":
                 print("  " + (", ".join(rede.nome_de(l) for l in rede.lojas_sem_devolucao()) or "nenhuma"))
+            elif op == "D":
+                mostrar_dfs(rede, ler_id(rede, "Origem: "))
             elif op in ("8", "9"):
                 mostrar_diagnostico(rede, aplicar=(op == "9"))
             elif op == "S":
