@@ -1,0 +1,262 @@
+{
+ "nome": "Rede de farmácias — Distrito Federal (base de exemplo)",
+ "locais": [
+  {
+   "id": "CDS",
+   "nome": "CD SIA",
+   "tipo": "cd",
+   "x": 48,
+   "y": 50
+  },
+  {
+   "id": "CDG",
+   "nome": "CD Gama",
+   "tipo": "cd",
+   "x": 48,
+   "y": 90
+  },
+  {
+   "id": "ASU",
+   "nome": "Asa Sul",
+   "tipo": "loja",
+   "x": 58,
+   "y": 54
+  },
+  {
+   "id": "ANO",
+   "nome": "Asa Norte",
+   "tipo": "loja",
+   "x": 58,
+   "y": 40
+  },
+  {
+   "id": "LSU",
+   "nome": "Lago Sul",
+   "tipo": "loja",
+   "x": 68,
+   "y": 58
+  },
+  {
+   "id": "PAR",
+   "nome": "Paranoá",
+   "tipo": "loja",
+   "x": 78,
+   "y": 44
+  },
+  {
+   "id": "SSE",
+   "nome": "São Sebastião",
+   "tipo": "loja",
+   "x": 76,
+   "y": 70
+  },
+  {
+   "id": "GUA",
+   "nome": "Guará",
+   "tipo": "loja",
+   "x": 50,
+   "y": 60
+  },
+  {
+   "id": "NBA",
+   "nome": "Núcleo Bandeirante",
+   "tipo": "loja",
+   "x": 44,
+   "y": 66
+  },
+  {
+   "id": "AGC",
+   "nome": "Águas Claras",
+   "tipo": "loja",
+   "x": 38,
+   "y": 58
+  },
+  {
+   "id": "TAG",
+   "nome": "Taguatinga",
+   "tipo": "loja",
+   "x": 32,
+   "y": 52
+  },
+  {
+   "id": "VPI",
+   "nome": "Vicente Pires",
+   "tipo": "loja",
+   "x": 38,
+   "y": 46
+  },
+  {
+   "id": "CEI",
+   "nome": "Ceilândia",
+   "tipo": "loja",
+   "x": 22,
+   "y": 48
+  },
+  {
+   "id": "SAM",
+   "nome": "Samambaia",
+   "tipo": "loja",
+   "x": 26,
+   "y": 64
+  },
+  {
+   "id": "REC",
+   "nome": "Recanto das Emas",
+   "tipo": "loja",
+   "x": 30,
+   "y": 76
+  },
+  {
+   "id": "RFU",
+   "nome": "Riacho Fundo",
+   "tipo": "loja",
+   "x": 40,
+   "y": 74
+  },
+  {
+   "id": "GAM",
+   "nome": "Gama",
+   "tipo": "loja",
+   "x": 38,
+   "y": 90
+  },
+  {
+   "id": "SMA",
+   "nome": "Santa Maria",
+   "tipo": "loja",
+   "x": 58,
+   "y": 86
+  },
+  {
+   "id": "BRZ",
+   "nome": "Brazlândia",
+   "tipo": "loja",
+   "x": 10,
+   "y": 26
+  },
+  {
+   "id": "SOB",
+   "nome": "Sobradinho",
+   "tipo": "loja",
+   "x": 66,
+   "y": 24
+  },
+  {
+   "id": "PLA",
+   "nome": "Planaltina",
+   "tipo": "loja",
+   "x": 82,
+   "y": 12
+  }
+ ],
+ "rotas": [
+  {
+   "origem": "CDS",
+   "destino": "ASU"
+  },
+  {
+   "origem": "ASU",
+   "destino": "LSU"
+  },
+  {
+   "origem": "LSU",
+   "destino": "SSE"
+  },
+  {
+   "origem": "SSE",
+   "destino": "PAR"
+  },
+  {
+   "origem": "PAR",
+   "destino": "ANO"
+  },
+  {
+   "origem": "ANO",
+   "destino": "CDS"
+  },
+  {
+   "origem": "CDS",
+   "destino": "GUA"
+  },
+  {
+   "origem": "GUA",
+   "destino": "NBA"
+  },
+  {
+   "origem": "NBA",
+   "destino": "AGC"
+  },
+  {
+   "origem": "AGC",
+   "destino": "TAG"
+  },
+  {
+   "origem": "TAG",
+   "destino": "CEI"
+  },
+  {
+   "origem": "CEI",
+   "destino": "VPI"
+  },
+  {
+   "origem": "VPI",
+   "destino": "CDS"
+  },
+  {
+   "origem": "TAG",
+   "destino": "SAM"
+  },
+  {
+   "origem": "SAM",
+   "destino": "REC"
+  },
+  {
+   "origem": "REC",
+   "destino": "RFU"
+  },
+  {
+   "origem": "RFU",
+   "destino": "NBA"
+  },
+  {
+   "origem": "CDS",
+   "destino": "CDG"
+  },
+  {
+   "origem": "CDG",
+   "destino": "CDS"
+  },
+  {
+   "origem": "CDG",
+   "destino": "GAM"
+  },
+  {
+   "origem": "GAM",
+   "destino": "SMA"
+  },
+  {
+   "origem": "SMA",
+   "destino": "CDG"
+  },
+  {
+   "origem": "CDG",
+   "destino": "RFU"
+  },
+  {
+   "origem": "CEI",
+   "destino": "BRZ"
+  },
+  {
+   "origem": "ANO",
+   "destino": "SOB"
+  },
+  {
+   "origem": "SOB",
+   "destino": "PLA"
+  },
+  {
+   "origem": "PLA",
+   "destino": "SOB"
+  }
+ ]
+}
